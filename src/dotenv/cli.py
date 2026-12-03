@@ -3,8 +3,7 @@ import os
 import shlex
 import shutil
 import sys
-from contextlib import contextmanager
-from typing import IO, Any, Dict, Iterator, List, Optional
+from typing import Any
 
 if sys.platform == "win32":
     from subprocess import Popen
@@ -22,25 +21,18 @@ from .main import DotEnv, dotenv_values, set_key, unset_key
 from .version import __version__
 
 
-def enumerate_env() -> Optional[str]:
-    """
-    Return a path for the ${pwd}/.env file.
-
-    If pwd does not exist, return None.
-    """
+def _default_file():
     try:
-        cwd = os.getcwd()
+        return os.path.join(os.getcwd(), ".env")
     except FileNotFoundError:
         return None
-    path = os.path.join(cwd, ".env")
-    return path
 
 
 @click.group()
 @click.option(
     "-f",
     "--file",
-    default=enumerate_env(),
+    default=_default_file(),
     type=click.Path(file_okay=True),
     help="Location of the .env file, defaults to .env file in current working directory.",
 )
@@ -67,20 +59,26 @@ def cli(ctx: click.Context, file: Any, quote: Any, export: Any) -> None:
     ctx.obj = {"QUOTE": quote, "EXPORT": export, "FILE": file}
 
 
-@contextmanager
-def stream_file(path: os.PathLike) -> Iterator[IO[str]]:
-    """
-    Open a file and yield the corresponding (decoded) stream.
-
-    Exits with error code 2 if the file cannot be opened.
-    """
-
+def _read(ctx) -> dict:
     try:
-        with open(path) as stream:
-            yield stream
+        with open(ctx.obj["FILE"]) as stream:
+            return dotenv_values(stream=stream)
     except OSError as exc:
         print(f"Error opening env file: {exc}", file=sys.stderr)
         sys.exit(2)
+
+
+def _write(ctx, edit, message, *args):
+    # edit is set_key or unset_key; message is formatted with what follows the
+    # success flag in its result.
+    try:
+        success, *changed = edit(ctx.obj["FILE"], *args)
+    except OSError as exc:
+        print(f"Error writing env file: {exc}", file=sys.stderr)
+        sys.exit(2)
+    if not success:
+        sys.exit(1)
+    click.echo(message.format(*changed))
 
 
 @cli.command(name="list")
@@ -95,21 +93,16 @@ def stream_file(path: os.PathLike) -> Iterator[IO[str]]:
 )
 def list_values(ctx: click.Context, output_format: str) -> None:
     """Display all the stored key/value."""
-    file = ctx.obj["FILE"]
-
-    with stream_file(file) as stream:
-        values = dotenv_values(stream=stream)
-
+    values = _read(ctx)
     if output_format == "json":
         click.echo(json.dumps(values, indent=2, sort_keys=True))
-    else:
-        prefix = "export " if output_format == "export" else ""
-        for k in sorted(values):
-            v = values[k]
-            if v is not None:
-                if output_format in ("export", "shell"):
-                    v = shlex.quote(v)
-                click.echo(f"{prefix}{k}={v}")
+        return
+    prefix = "export " if output_format == "export" else ""
+    for key, value in sorted(values.items()):
+        if value is not None:
+            if output_format in ("export", "shell"):
+                value = shlex.quote(value)
+            click.echo(f"{prefix}{key}={value}")
 
 
 @cli.command(name="set")
@@ -123,19 +116,7 @@ def set_value(ctx: click.Context, key: Any, value: Any) -> None:
     This doesn't follow symlinks, to avoid accidentally modifying a file at a
     potentially untrusted path.
     """
-
-    file = ctx.obj["FILE"]
-    quote = ctx.obj["QUOTE"]
-    export = ctx.obj["EXPORT"]
-    try:
-        success, key, value = set_key(file, key, value, quote, export)
-    except OSError as exc:
-        print(f"Error writing env file: {exc}", file=sys.stderr)
-        sys.exit(2)
-    if success:
-        click.echo(f"{key}={value}")
-    else:
-        sys.exit(1)
+    _write(ctx, set_key, "{}={}", key, value, ctx.obj["QUOTE"], ctx.obj["EXPORT"])
 
 
 @cli.command()
@@ -143,15 +124,10 @@ def set_value(ctx: click.Context, key: Any, value: Any) -> None:
 @click.argument("key", required=True)
 def get(ctx: click.Context, key: Any) -> None:
     """Retrieve the value for the given key."""
-    file = ctx.obj["FILE"]
-
-    with stream_file(file) as stream:
-        values = dotenv_values(stream=stream)
-
-    # Empty strings are valid values; only missing keys / bare keys (None) fail.
-    if key not in values or values[key] is None:
+    value = _read(ctx).get(key)
+    if value is None:
         sys.exit(1)
-    click.echo(values[key])
+    click.echo(value)
 
 
 @cli.command()
@@ -164,17 +140,7 @@ def unset(ctx: click.Context, key: Any) -> None:
     This doesn't follow symlinks, to avoid accidentally modifying a file at a
     potentially untrusted path.
     """
-    file = ctx.obj["FILE"]
-    quote = ctx.obj["QUOTE"]
-    try:
-        success, key = unset_key(file, key, quote)
-    except OSError as exc:
-        print(f"Error writing env file: {exc}", file=sys.stderr)
-        sys.exit(2)
-    if success:
-        click.echo(f"Successfully removed {key}")
-    else:
-        sys.exit(1)
+    _write(ctx, unset_key, "Successfully removed {}", key, ctx.obj["QUOTE"])
 
 
 @cli.command(
@@ -198,67 +164,32 @@ def run(ctx: click.Context, override: bool, commandline: tuple[str, ...]) -> Non
         raise click.BadParameter(
             f"Invalid value for '-f' \"{file}\" does not exist.", ctx=ctx
         )
-    dotenv_as_dict = {
-        k: v
-        for (k, v) in DotEnv(file, override=override, encoding="utf-8").dict().items()
-        if v is not None and (override or k not in os.environ)
-    }
+    env = os.environ.copy()
+    env.update(
+        (key, value)
+        for key, value in DotEnv(file, override=override, encoding="utf-8").dict().items()
+        if value is not None and (override or key not in os.environ)
+    )
 
     if not commandline:
         click.echo("No command given.")
         sys.exit(1)
+    command = [*commandline, *ctx.args]
 
-    run_command([*commandline, *ctx.args], dotenv_as_dict)
-
-
-def run_command(command: List[str], env: Dict[str, str]) -> None:
-    """Replace the current process with the specified command.
-
-    Replaces the current process with the specified command and the variables from `env`
-    added in the current environment variables.
-
-    Parameters
-    ----------
-    command: List[str]
-        The command and it's parameters
-    env: Dict
-        The additional environment variables
-
-    Returns
-    -------
-    None
-        This function does not return any value. It replaces the current process with the new one.
-
-    """
-    # copy the current environment variables and add the vales from
-    # `env`
-    cmd_env = os.environ.copy()
-    cmd_env.update(env)
-
-    if sys.platform == "win32":
-        # Resolve the command as suggested in Python's docs
-        # (https://docs.python.org/3/library/subprocess.html#popen-constructor).
-        executable = shutil.which(command[0], path=cmd_env.get("PATH"))
-        try:
-            # `execvpe` on Windows returns control immediately.
-            p = Popen(
+    try:
+        if sys.platform == "win32":
+            # execvpe returns at once on Windows, so the command runs as a child.
+            process = Popen(
                 command,
-                executable=executable,
+                executable=shutil.which(command[0], path=env.get("PATH")),
                 universal_newlines=True,
                 bufsize=0,
                 shell=False,
-                env=cmd_env,
+                env=env,
             )
-        except FileNotFoundError:
-            print(f"Command not found: {command[0]}", file=sys.stderr)
-            sys.exit(1)
-
-        _, _ = p.communicate()
-
-        sys.exit(p.returncode)
-    else:
-        try:
-            os.execvpe(command[0], args=command, env=cmd_env)
-        except FileNotFoundError:
-            print(f"Command not found: {command[0]}", file=sys.stderr)
-            sys.exit(1)
+            process.communicate()
+            sys.exit(process.returncode)
+        os.execvpe(command[0], args=command, env=env)
+    except FileNotFoundError:
+        print(f"Command not found: {command[0]}", file=sys.stderr)
+        sys.exit(1)
