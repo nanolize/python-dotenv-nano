@@ -1,8 +1,8 @@
 > [!IMPORTANT]
-> **This repository is a [*nanolized*](https://nanolize.github.io/nanolize-project-page/) rewrite of [`theskumar/python-dotenv`](https://github.com/theskumar/python-dotenv/tree/4fbc6ff07215367ece731006855e732d1405992c)** (`4fbc6ff0`).
+> **This repository is a [*nanolized*](https://nvlabs.github.io/nanolize/) rewrite of [`theskumar/python-dotenv`](https://github.com/theskumar/python-dotenv/tree/4fbc6ff07215367ece731006855e732d1405992c)** (`4fbc6ff0`).
 > **−48.2% rewritten tokens** (`10,933 → 5,668`) · **7 / 7 capabilities kept** (`scope=all`) · **10 / 10 frozen behavior checks pass** · **4 / 4 installation checks pass**
 >
-> 👉 **Read [`README_NANO.md`](README_NANO.md)** for full nanolization metrics, verification evidence, differences from upstream, and known gaps, or view the **[companion project page demo](https://nanolize.github.io/nanolize-project-page/results/python-dotenv/)**.
+> 👉 **Read [`README_NANO.md`](README_NANO.md)** for full nanolization metrics, verification evidence, differences from upstream, and known gaps, or view the **[companion project page demo](https://nvlabs.github.io/nanolize/results/python-dotenv/)**.
 > The original upstream README is preserved below.
 
 ---

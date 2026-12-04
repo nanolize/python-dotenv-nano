@@ -1,13 +1,13 @@
 # python-dotenv-nano
 
-[![nanolized by nanolize](https://img.shields.io/badge/nanolized_by-nanolize-76B900?style=flat&labelColor=050607)](https://nanolize.github.io/nanolize-project-page/)
+[![nanolized by nanolize](https://img.shields.io/badge/nanolized_by-nanolize-76B900?style=flat&labelColor=050607)](https://nvlabs.github.io/nanolize/)
 [![Upstream](https://img.shields.io/badge/upstream-theskumar%2Fpython--dotenv%404fbc6ff0-050607?style=flat&labelColor=16181B)](https://github.com/theskumar/python-dotenv/tree/4fbc6ff07215367ece731006855e732d1405992c)
 [![Rewritten Tokens](https://img.shields.io/badge/rewritten_tokens-%E2%88%9248.2%25-76B900?style=flat&labelColor=050607)](#2-size--scope-breakdown)
 [![Behavior Checks](https://img.shields.io/badge/behavior_checks-10%2F10_pass-76B900?style=flat&labelColor=050607)](#3-verification--benchmarks)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-4C7614?style=flat&labelColor=050607)](LICENSE)
-[![Verification Demo](https://img.shields.io/badge/demo-verification_report-76B900?style=flat&labelColor=050607)](https://nanolize.github.io/nanolize-project-page/results/python-dotenv/)
+[![Verification Demo](https://img.shields.io/badge/demo-verification_report-76B900?style=flat&labelColor=050607)](https://nvlabs.github.io/nanolize/results/python-dotenv/)
 
-A [*nanolize*](https://nanolize.github.io/nanolize-project-page/) rewrite of [`theskumar/python-dotenv`](https://github.com/theskumar/python-dotenv/tree/4fbc6ff07215367ece731006855e732d1405992c) at commit `4fbc6ff0` — **48.2% fewer tokens** (`10,933 → 5,668`), keeping all **7 / 7 capabilities** and passing all **10 / 10 frozen behavior checks** (`291` test cases) and **4 / 4 installation checks**.
+A [*nanolize*](https://nvlabs.github.io/nanolize/) rewrite of [`theskumar/python-dotenv`](https://github.com/theskumar/python-dotenv/tree/4fbc6ff07215367ece731006855e732d1405992c) at commit `4fbc6ff0` — **48.2% fewer tokens** (`10,933 → 5,668`), keeping all **7 / 7 capabilities** and passing all **10 / 10 frozen behavior checks** (`291` test cases) and **4 / 4 installation checks**.
 
 > The original upstream README is preserved in [`README.md`](README.md). To inspect the exact rewrite diff against the upstream snapshot, run `git diff 06768e8b 02092c16` (the upstream snapshot and the rewrite, the first two commits of this repository).
 
@@ -28,8 +28,9 @@ A [*nanolize*](https://nanolize.github.io/nanolize-project-page/) rewrite of [`t
 | **Installation Checks** | **4 / 4 passed** (build, install, import, `dotenv` CLI entrypoint) |
 | **Performance Criteria** | Not measured (`performance=off`) |
 | **Run Status** | `succeeded` (no gaps; see [Section 4](#4-verification-scope--known-gaps)) |
+| **Run Cost & Wall Time** | `$21.61` · `30min` |
 | **Harness & Agent** | *nanolize* (`main@e79de5dd`, v0.8.0) · Claude Fable 5.2 (`effort=high`, `scope=all`, `unattended=on`, `pair=on`, `parallel=on`, `untested=rewrite`) · `2026-12-02` |
-| **Interactive Demo** | [nanolize.github.io/nanolize-project-page/results/python-dotenv/](https://nanolize.github.io/nanolize-project-page/results/python-dotenv/) |
+| **Interactive Demo** | [nvlabs.github.io/nanolize/results/python-dotenv/](https://nvlabs.github.io/nanolize/results/python-dotenv/) |
 
 ---
 
@@ -54,10 +55,11 @@ Measured across source and configuration files (excluding tests; tiktoken `cl100
 | **Frozen behavior checks** | **10 / 10 pass** | `291` test cases across upstream's test suite (`0` extra designed test files needed) |
 | **Installation checks** | **4 / 4 pass** | Builds, installs, imports `dotenv`, and exposes the `dotenv` CLI |
 | **Performance criteria** | Not measured | `performance=off` for the 2026-12-02 benchmark batch |
+| **Run cost & wall time** | `$21.61` · `30min` | End-to-end *nanolize* rewrite run (queueing not counted) |
 
 ### 3.2 Project-Page Demo Reference
 
-- The interactive project-page demo at [nanolize.github.io/nanolize-project-page/results/python-dotenv/](https://nanolize.github.io/nanolize-project-page/results/python-dotenv/) evaluates the code of this repository, the `2026-12-02` `main@e79de5dd` run (`10 / 10` checks, `−48.2%` tokens), against commit `4fbc6ff0`: `6 / 6` byte-identical outputs, and `2.20×`–`3.97×` the original's speed on three read and write benchmarks.
+- The interactive project-page demo at [nvlabs.github.io/nanolize/results/python-dotenv/](https://nvlabs.github.io/nanolize/results/python-dotenv/) evaluates the code of this repository, the `2026-12-02` `main@e79de5dd` run (`10 / 10` checks, `−48.2%` tokens), against commit `4fbc6ff0`: `6 / 6` byte-identical outputs, and `2.20×`–`3.97×` the original's speed on three read and write benchmarks.
 
 ---
 
@@ -128,9 +130,9 @@ python -m pytest tests
 
 ## 7. About *nanolize*, License & Citation
 
-[*nanolize*](https://nanolize.github.io/nanolize-project-page/) rewrites a repository from scratch into a nano one — cutting code tokens while preserving selected behaviors under frozen verification.
+[*nanolize*](https://nvlabs.github.io/nanolize/) rewrites a repository from scratch into a nano one — cutting code tokens while preserving selected behaviors under frozen verification.
 
-- **Project Page**: [nanolize.github.io/nanolize-project-page/](https://nanolize.github.io/nanolize-project-page/)
+- **Project Page**: [nvlabs.github.io/nanolize/](https://nvlabs.github.io/nanolize/)
 - **Documentation**: [ggeeyyi.github.io/nanolize-docs/](https://ggeeyyi.github.io/nanolize-docs/)
 - **Organization**: [github.com/nanolize](https://github.com/nanolize)
 
