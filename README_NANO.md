@@ -28,8 +28,7 @@ A [*nanolize*](https://nvlabs.github.io/nanolize/) rewrite of [`theskumar/python
 | **Installation Checks** | **4 / 4 passed** (build, install, import, `dotenv` CLI entrypoint) |
 | **Performance Criteria** | Not measured (`performance=off`) |
 | **Run Status** | `succeeded` (no gaps; see [Section 4](#4-verification-scope--known-gaps)) |
-| **Run Cost & Wall Time** | `$21.61` · `30min` |
-| **Harness & Agent** | *nanolize* (`main@e79de5dd`, v0.8.0) · Claude Fable 5.2 (`effort=high`, `scope=all`, `unattended=on`, `pair=on`, `parallel=on`, `untested=rewrite`) · `2026-12-02` |
+| **Rewrite cost and wall time** | `$21.61` · `30min` (excludes queue time) |
 | **Interactive Demo** | [nvlabs.github.io/nanolize/results/python-dotenv/](https://nvlabs.github.io/nanolize/results/python-dotenv/) |
 
 ---
@@ -55,7 +54,6 @@ Measured across source and configuration files (excluding tests; tiktoken `cl100
 | **Frozen behavior checks** | **10 / 10 pass** | `291` test cases across upstream's test suite (`0` extra designed test files needed) |
 | **Installation checks** | **4 / 4 pass** | Builds, installs, imports `dotenv`, and exposes the `dotenv` CLI |
 | **Performance criteria** | Not measured | `performance=off` for the 2026-12-02 benchmark batch |
-| **Run cost & wall time** | `$21.61` · `30min` | End-to-end *nanolize* rewrite run (queueing not counted) |
 
 ### 3.2 Project-Page Demo Reference
 
