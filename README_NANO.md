@@ -26,7 +26,7 @@ A [*nanolize*](https://nvlabs.github.io/nanolize/) rewrite of [`theskumar/python
 | **Kept Verbatim** | `0` carried files (`src/dotenv/version.py` unchanged) |
 | **Behavior Checks** | **10 / 10 passed** (`291` test cases; verified directly against upstream's own test suite) |
 | **Installation Checks** | **4 / 4 passed** (build, install, import, `dotenv` CLI entrypoint) |
-| **Performance Criteria** | Not measured (`performance=off`) |
+| **Performance Criteria** | Not measured |
 | **Run Status** | `succeeded` (no gaps; see [Section 4](#4-verification-scope--known-gaps)) |
 | **Rewrite cost and wall time** | `$21.61` · `30min` (excludes queue time) |
 | **Interactive Demo** | [nvlabs.github.io/nanolize/results/python-dotenv/](https://nvlabs.github.io/nanolize/results/python-dotenv/) |
@@ -53,11 +53,11 @@ Measured across source and configuration files (excluding tests; tiktoken `cl100
 |---|---|---|
 | **Frozen behavior checks** | **10 / 10 pass** | `291` test cases across upstream's test suite (`0` extra designed test files needed) |
 | **Installation checks** | **4 / 4 pass** | Builds, installs, imports `dotenv`, and exposes the `dotenv` CLI |
-| **Performance criteria** | Not measured | `performance=off` for the 2026-12-02 benchmark batch |
+| **Performance criteria** | Not measured | The rewrite checks did not measure speed. |
 
 ### 3.2 Project-Page Demo Reference
 
-- The interactive project-page demo at [nvlabs.github.io/nanolize/results/python-dotenv/](https://nvlabs.github.io/nanolize/results/python-dotenv/) evaluates the code of this repository, the `2026-12-02` `main@e79de5dd` run (`10 / 10` checks, `−48.2%` tokens), against commit `4fbc6ff0`: `6 / 6` byte-identical outputs, and `2.20×`–`3.97×` the original's speed on three read and write benchmarks.
+- The interactive project-page demo at [nvlabs.github.io/nanolize/results/python-dotenv/](https://nvlabs.github.io/nanolize/results/python-dotenv/) evaluates the code in this repository (`10 / 10` checks, `−48.2%` tokens), against commit `4fbc6ff0`: `6 / 6` byte-identical outputs, and `2.20×`–`3.97×` the original's speed on three read and write benchmarks.
 
 ---
 
@@ -67,7 +67,7 @@ Measured across source and configuration files (excluding tests; tiktoken `cl100
 
 - **Run status**: `succeeded` (`0` recorded gaps; all `7 / 7` capabilities verified).
 - **Platform-specific baseline skips**: `1` Windows-only test case in upstream was skipped on Linux on both trees.
-- **No performance checks**: Run executed with `performance=off`.
+- **Performance** — The verification suite did not measure performance.
 - **Advisory size target**: `51.84%` retained (`−48.2%`) — just above the advisory `50%` target.
 
 ---
